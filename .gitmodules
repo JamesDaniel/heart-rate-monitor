@@ -1,0 +1,3 @@
+[submodule "BangleJS2"]
+	path = BangleJS2
+	url = git@github.com:JamesDaniel/BangleJS2.git
