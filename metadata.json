@@ -1,0 +1,15 @@
+{
+  "id": "hrmon",
+  "name": "Heart Rate Monitor",
+  "shortName": "HR Monitor",
+  "version": "0.01",
+  "description": "Background 24/7 heart rate monitoring service for Bangle.js 2.",
+  "type": "bootloader",
+  "tags": "health,hrm",
+  "supports": ["BANGLEJS2"],
+  "readme": "README.md",
+  "storage": [
+    { "name": "hrmon.boot.js", "url": "boot.js" },
+    { "name": "hrmon.settings.js", "url": "settings.js" }
+  ]
+}
