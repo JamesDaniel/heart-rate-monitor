@@ -51,8 +51,9 @@ export function flushSamples(date?: Date): boolean {
   }
 
   try {
-    const targetDate = date || new Date();
-    const file = getFileForDate(targetDate);
+    const file = date
+      ? getFileForDate(date)
+      : activeFile || require("Storage").open(activeFilename || getDailyFilename(new Date()), "a");
     const count = buffer.length;
     file.write(`${buffer.join("\n")}\n`);
     buffer = [];
@@ -82,19 +83,28 @@ export function closeLogger(): void {
 export function recordSample(bpm: number, confidence: number, now: Date): boolean {
   const nextFilename = getDailyFilename(now);
 
-  // Flush previous day's buffer before rolling over to a new daily file.
-  if (activeFile && nextFilename !== activeFilename && buffer.length > 0) {
-    if (!hasStorageSpace()) {
+  // Flush previous day's buffer and advance activeFilename so subsequent samples buffer for the new day.
+  if (!activeFilename) {
+    activeFilename = nextFilename;
+  } else if (nextFilename !== activeFilename) {
+    if (buffer.length > 0) {
+      if (!hasStorageSpace()) {
+        debugLog("storage full, dropping buffer");
+        buffer = [];
+        return false;
+      }
+      try {
+        const prevFile = activeFile || require("Storage").open(activeFilename, "a");
+        prevFile.write(`${buffer.join("\n")}\n`);
+      } catch (e) {
+        debugLog(`flush error: ${e}`);
+        buffer = [];
+        return false;
+      }
       buffer = [];
-      return false;
     }
-    try {
-      activeFile.write(`${buffer.join("\n")}\n`);
-    } catch (_e) {
-      buffer = [];
-      return false;
-    }
-    buffer = [];
+    activeFilename = nextFilename;
+    activeFile = undefined;
   }
 
   buffer.push(`${formatTime(now)},${bpm},${confidence}`);
